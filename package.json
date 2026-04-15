@@ -1,0 +1,24 @@
+{
+  "name": "exp6-student-feedback-system",
+  "version": "1.0.0",
+  "description": "Student Feedback System with Node.js, Express, MongoDB, and a browser frontend",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "mongoose",
+    "feedback"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.4.1"
+  }
+}

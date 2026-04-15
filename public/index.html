@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Feedback System</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Three-tier architecture</p>
+          <h1>Student Feedback System</h1>
+          <p class="lede">
+            Collect student feedback, store it in MongoDB, and manage submissions from a clean web interface.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="stat">
+            <span id="feedbackCount">0</span>
+            <label>Saved feedback entries</label>
+          </div>
+          <p>Frontend → Express API → MongoDB</p>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel form-panel">
+          <div class="panel-header">
+            <h2>Submit Feedback</h2>
+            <p>All fields are required except comments.</p>
+          </div>
+
+          <form id="feedbackForm" class="feedback-form">
+            <label>
+              Student Name
+              <input type="text" name="studentName" placeholder="Enter student name" required />
+            </label>
+
+            <label>
+              Course Name
+              <input type="text" name="courseName" placeholder="Enter course name" required />
+            </label>
+
+            <label>
+              Rating (1-5)
+              <select name="rating" required>
+                <option value="">Select rating</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very Good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </label>
+
+            <label>
+              Comments
+              <textarea name="comments" rows="5" placeholder="Share your thoughts"></textarea>
+            </label>
+
+            <button type="submit">Save Feedback</button>
+            <p id="formMessage" class="message" aria-live="polite"></p>
+          </form>
+        </article>
+
+        <article class="panel list-panel">
+          <div class="panel-header">
+            <h2>Feedback List</h2>
+            <button id="refreshBtn" type="button" class="secondary-btn">Refresh</button>
+          </div>
+
+          <div id="feedbackList" class="feedback-list" aria-live="polite"></div>
+        </article>
+      </section>
+    </main>
+
+    <template id="feedbackCardTemplate">
+      <article class="feedback-card">
+        <div class="feedback-card-top">
+          <div>
+            <h3 class="student-name"></h3>
+            <p class="course-name"></p>
+          </div>
+          <div class="rating-pill"></div>
+        </div>
+        <p class="comments"></p>
+        <div class="feedback-meta">
+          <span class="created-at"></span>
+          <button type="button" class="delete-btn">Delete</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
