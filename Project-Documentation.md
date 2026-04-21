@@ -196,6 +196,119 @@ The frontend is a single-page interface served by the Express backend.
 7. Clicking delete sends a `DELETE /feedback/:id` request.
 8. The list refreshes after deletion.
 
+## 9.1 Complete Logic Flow (Button Press -> Data Format Change -> DB Updation)
+
+This section maps the exact runtime flow implemented in the code.
+
+### A. Save Feedback Button Flow
+
+1. User fills the form in `public/index.html` and clicks **Save Feedback**.
+2. In `public/app.js`, the `submit` event listener on `#feedbackForm` runs.
+3. `event.preventDefault()` stops default browser form submission.
+4. Raw form values are collected:
+
+  ```js
+  const formData = new FormData(form);
+  const payload = Object.fromEntries(formData.entries());
+  ```
+
+5. Data format change happens in frontend before API call:
+  - `studentName`: string -> `payload.studentName.trim()`
+  - `courseName`: string -> `payload.courseName.trim()`
+  - `rating`: HTML `<select>` string -> `Number(payload.rating)` (number conversion)
+  - `comments`: string -> `payload.comments.trim()`
+
+6. Frontend sends JSON request:
+
+  ```http
+  POST /feedback
+  Content-Type: application/json
+  ```
+
+  Request body sent by frontend:
+
+  ```json
+  {
+    "studentName": "trimmed string",
+    "courseName": "trimmed string",
+    "rating": 4,
+    "comments": "trimmed string"
+  }
+  ```
+
+7. Backend in `server.js` receives the request through `app.post('/feedback', ...)`.
+8. `express.json()` middleware converts incoming JSON bytes -> JavaScript object (`req.body`).
+9. Route handler extracts fields:
+
+  ```js
+  const { studentName, courseName, rating, comments } = req.body;
+  ```
+
+10. Database updation starts with:
+
+   ```js
+   const feedback = await Feedback.create({ studentName, courseName, rating, comments });
+   ```
+
+11. In `models/Feedback.js`, Mongoose schema validation runs:
+   - required checks for `studentName`, `courseName`, `rating`
+   - `rating` range check (`1 <= rating <= 5`)
+   - schema-level `trim` on string fields
+12. If valid, MongoDB document is inserted into the feedback collection.
+13. MongoDB/Mongoose adds `_id`, `createdAt`, `updatedAt`.
+14. Backend returns `201` with saved document JSON.
+15. Frontend handles success:
+   - `form.reset()` clears form
+   - success message shown
+   - `loadFeedback()` is called to refresh from DB
+
+### B. Feedback List Refresh Flow (Read After Write)
+
+1. `loadFeedback()` sends `GET /feedback`.
+2. Backend executes `Feedback.find().sort({ createdAt: -1 })`.
+3. Response JSON array is sent to frontend.
+4. `renderFeedback(items)` maps DB fields to UI:
+  - `item.studentName` -> card title
+  - `item.courseName` -> course text
+  - `item.rating` -> `Rating x/5`
+  - `item.comments` -> comments section
+  - `item.createdAt` -> locale-formatted date
+5. UI now reflects latest database state.
+
+### C. Delete Button Flow (DB Updation by Deletion)
+
+1. User clicks **Delete** on a feedback card.
+2. `public/app.js` captures click and confirms with `window.confirm(...)`.
+3. Frontend sends:
+
+  ```http
+  DELETE /feedback/:id
+  ```
+
+4. Backend validates `:id` using `mongoose.Types.ObjectId.isValid(id)`.
+5. Backend performs DB delete:
+
+  ```js
+  const deleted = await Feedback.findByIdAndDelete(id);
+  ```
+
+6. Backend returns:
+  - `400` for invalid id
+  - `404` if record not found
+  - `200` with success message if deleted
+7. Frontend calls `loadFeedback()` again so UI reflects updated DB records.
+
+### D. End-to-End Data Shape Evolution (Submit Path)
+
+1. HTML form inputs -> string values from browser controls.
+2. `FormData` -> key/value iterator.
+3. `Object.fromEntries(...)` -> plain JS object (`payload`).
+4. Frontend normalization -> trimmed strings + numeric rating.
+5. `JSON.stringify(...)` -> JSON text over HTTP.
+6. `express.json()` -> JS object in `req.body`.
+7. Mongoose model object -> validated MongoDB document.
+8. MongoDB persisted record -> response JSON -> UI render.
+
 ## 10. Backend Flow
 
 ### Request Processing Sequence
